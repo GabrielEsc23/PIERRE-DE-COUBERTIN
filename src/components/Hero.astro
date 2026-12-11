@@ -88,14 +88,39 @@ const bg2 = await getImage({ src: heroImg2, format: 'webp', width: 2048 });
     </div>
 
   </div>
+
+  <!-- Control para detener el cambio automático de las fotos de fondo (WCAG 2.2.2) -->
+  <button
+    type="button"
+    id="hero-bg-toggle"
+    class="hero-bg-toggle absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 w-11 h-11 rounded-full bg-black/25 hover:bg-white text-white hover:text-brand-burgundy border border-white/60 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+    aria-label="Pausar el cambio de fotos de fondo"
+  >
+    <svg data-icon="pause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" />
+    </svg>
+    <svg data-icon="play" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" />
+    </svg>
+  </button>
 </section>
+
+<style>
+  /* Sin movimiento automático: no hay nada que pausar */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bg-toggle {
+      display: none;
+    }
+  }
+</style>
 
 <script>
   function initHeroCrossfade() {
     const slide1 = document.getElementById('hero-slide-1');
     const slide2 = document.getElementById('hero-slide-2');
 
-    if (!slide1 || !slide2) return;
+    if (!slide1 || !slide2 || slide1.dataset.ready) return;
+    slide1.dataset.ready = '1';
 
     let currentIndex = 0;
     let timer: number | undefined;
@@ -117,8 +142,13 @@ const bg2 = await getImage({ src: heroImg2, format: 'webp', width: 2048 });
       }
     }
 
-    function startAutoLoop() {
+    function stopAutoLoop() {
       if (timer) clearInterval(timer);
+      timer = undefined;
+    }
+
+    function startAutoLoop() {
+      stopAutoLoop();
       timer = window.setInterval(() => {
         if (!document.hidden) {
           goToSlide(currentIndex === 0 ? 1 : 0);
@@ -126,7 +156,25 @@ const bg2 = await getImage({ src: heroImg2, format: 'webp', width: 2048 });
       }, 5000);
     }
 
-    startAutoLoop();
+    // Si el sistema pide reducir el movimiento, la portada queda fija en la primera foto
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const toggle = document.getElementById('hero-bg-toggle');
+    const STORAGE_KEY = 'hero-bg-paused';
+
+    const setPaused = (paused: boolean) => {
+      if (paused) stopAutoLoop(); else startAutoLoop();
+      toggle?.setAttribute('aria-label', paused ? 'Reanudar el cambio de fotos de fondo' : 'Pausar el cambio de fotos de fondo');
+      toggle?.querySelector('[data-icon="pause"]')?.classList.toggle('hidden', paused);
+      toggle?.querySelector('[data-icon="play"]')?.classList.toggle('hidden', !paused);
+      try { sessionStorage.setItem(STORAGE_KEY, paused ? '1' : '0'); } catch {}
+    };
+
+    let initialPaused = false;
+    try { initialPaused = sessionStorage.getItem(STORAGE_KEY) === '1'; } catch {}
+    setPaused(initialPaused);
+
+    toggle?.addEventListener('click', () => setPaused(timer !== undefined));
   }
 
   // Support initial load and Astro page transitions

@@ -39,6 +39,12 @@ const {
 		<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet" />
 	</head>
 	<body class="bg-brand-cream text-brand-charcoal min-h-screen flex flex-col font-sans antialiased overflow-x-hidden">
+		<a
+			href="#contenido"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100000] focus:px-5 focus:py-3 focus:rounded-full focus:bg-white focus:text-brand-burgundy focus:font-sans focus:font-bold focus:text-sm focus:shadow-xl focus:outline-3 focus:outline-offset-2 focus:outline-brand-burgundy"
+		>
+			Saltar al contenido principal
+		</a>
 		<slot />
 
 		<script is:inline>
@@ -77,6 +83,12 @@ const {
 					entries.forEach(entry => {
 						if (!entry.isIntersecting) return;
 						const el = entry.target;
+						if (el.classList.contains('is-revealed')) { // ya se mostró al recibir el foco
+							seen.add(Number(el.dataset.revealIdx));
+							saveSeen(seen);
+							obs.unobserve(el);
+							return;
+						}
 						const enteringFromTop = entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0);
 
 						if (enteringFromTop) {
@@ -102,6 +114,13 @@ const {
 
 				pending.forEach(el => observer.observe(el));
 			};
+
+			// Teclado / lector de pantalla: si el foco entra en un bloque que aún no
+			// apareció, se muestra al instante (sin animación) para no enfocar algo invisible.
+			document.addEventListener('focusin', (event) => {
+				const block = event.target instanceof Element ? event.target.closest('.reveal-on-scroll:not(.is-revealed)') : null;
+				if (block) block.classList.add('is-revealed');
+			});
 
 			const setupAnimations = () => {
 				initScrollReveal();

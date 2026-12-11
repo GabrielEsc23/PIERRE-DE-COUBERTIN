@@ -165,7 +165,7 @@ const milestones = [
         <!-- Controls: Buttons & Swipe Hint -->
         <div class="flex items-center gap-3">
           <span class="hidden sm:inline-block text-xs font-sans text-brand-charcoal/85 tracking-wide">
-            Desliza para explorar →
+            Desliza para explorar <span aria-hidden="true">→</span>
           </span>
           <button
             id="timeline-prev-btn"
@@ -197,11 +197,7 @@ const milestones = [
           id="timeline-progress-bar"
           class="h-full bg-brand-burgundy rounded-full transition-all duration-150 ease-out"
           style="width: 16.66%;"
-          role="progressbar"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="16"
-          aria-label="Progreso de la línea de tiempo"
+          aria-hidden="true"
         ></div>
       </div>
 
@@ -249,7 +245,7 @@ const milestones = [
             <!-- Card Bottom Bar -->
             <div class="mt-6 pt-4 border-t border-brand-charcoal/10 flex items-center justify-between text-xs font-sans text-brand-burgundy font-semibold">
               <span>Trayectoria Coubertin</span>
-              <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+              <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
               </svg>
             </div>
@@ -275,7 +271,6 @@ const milestones = [
       const maxScroll = track.scrollWidth - track.clientWidth;
       if (maxScroll <= 0) {
         progressBar.style.width = '100%';
-        progressBar.setAttribute('aria-valuenow', '100');
         if (prevBtn) prevBtn.disabled = true;
         if (nextBtn) nextBtn.disabled = true;
         return;
@@ -284,7 +279,6 @@ const milestones = [
       const scrolled = track.scrollLeft;
       const percent = Math.min(100, Math.max(16.6, (scrolled / maxScroll) * 100));
       progressBar.style.width = `${percent}%`;
-      progressBar.setAttribute('aria-valuenow', String(Math.round(percent)));
 
       if (prevBtn) prevBtn.disabled = scrolled <= 8;
       if (nextBtn) nextBtn.disabled = scrolled >= maxScroll - 8;

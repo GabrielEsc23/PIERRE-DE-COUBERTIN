@@ -92,7 +92,7 @@ const groups = [
 >
   <Header />
 
-  <main class="flex-grow overflow-x-hidden bg-brand-cream">
+  <main id="contenido" tabindex="-1" class="focus:outline-none flex-grow overflow-x-hidden bg-brand-cream">
 
     <!-- Hero -->
     <section class="relative py-12 lg:py-18 xl:py-20 bg-brand-cream overflow-hidden section-border-bottom">
@@ -179,7 +179,7 @@ const groups = [
                 data-delay={`${idx * 80}ms`}
               >
                 <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-burgundy/10 text-brand-burgundy mb-5" aria-hidden="true">
-                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d={club.icon} />
                   </svg>
                 </span>

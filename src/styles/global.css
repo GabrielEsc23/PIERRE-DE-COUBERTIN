@@ -116,14 +116,15 @@ footer :focus-visible,
   --animate-duration: 0.9s;
 }
 
+/* Solo opacidad: el contenido sigue en el árbol de accesibilidad y se puede
+   enfocar con el teclado aunque todavía no haya aparecido con la animación. */
 .has-js .reveal-on-scroll:not(.is-revealed) {
   opacity: 0;
-  visibility: hidden;
 }
 
-.has-js .reveal-on-scroll.is-revealed {
+.has-js .reveal-on-scroll.is-revealed,
+.has-js .reveal-on-scroll:focus-within {
   opacity: 1;
-  visibility: visible;
 }
 
 /* Página ya visitada en esta sesión: las animaciones de entrada del hero no se repiten */
@@ -134,7 +135,6 @@ footer :focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .has-js .reveal-on-scroll {
     opacity: 1 !important;
-    visibility: visible !important;
     animation: none !important;
   }
 }
