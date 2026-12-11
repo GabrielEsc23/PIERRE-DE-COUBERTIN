@@ -22,6 +22,17 @@ const {
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		<!-- Si la página ya se visitó en esta sesión, las animaciones de entrada (hero) no se repiten -->
+		<script is:inline>
+			try {
+				const pageKey = 'page-seen:' + location.pathname;
+				if (sessionStorage.getItem(pageKey)) {
+					document.documentElement.classList.add('page-seen');
+				} else {
+					sessionStorage.setItem(pageKey, '1');
+				}
+			} catch {}
+		</script>
 		<!-- Google Fonts: Public Sans (Prueba tipográfica temporal) -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,31 +44,63 @@ const {
 		<script is:inline>
 			document.documentElement.classList.add('has-js');
 
+			// Las animaciones se ejecutan una sola vez por sesión:
+			// - un elemento que ya se animó en esta sesión aparece directamente al volver a la página;
+			// - un elemento que entra por arriba (el usuario está subiendo) aparece sin animación.
+			const REVEAL_KEY = 'reveal-seen:' + location.pathname;
+
+			const readSeen = () => {
+				try { return new Set(JSON.parse(sessionStorage.getItem(REVEAL_KEY) || '[]')); }
+				catch { return new Set(); }
+			};
+			const saveSeen = (seen) => {
+				try { sessionStorage.setItem(REVEAL_KEY, JSON.stringify([...seen])); } catch {}
+			};
+
 			const initScrollReveal = () => {
-				const observerOptions = {
-					root: null,
-					rootMargin: '0px 0px -40px 0px',
-					threshold: 0.1
-				};
+				const seen = readSeen();
+				const pending = [];
+
+				document.querySelectorAll('.reveal-on-scroll').forEach((el, idx) => {
+					if (el.dataset.revealIdx) return; // ya inicializado
+					el.dataset.revealIdx = String(idx);
+					if (seen.has(idx)) {
+						el.classList.add('is-revealed');
+					} else {
+						pending.push(el);
+					}
+				});
+
+				if (!pending.length) return;
 
 				const observer = new IntersectionObserver((entries, obs) => {
 					entries.forEach(entry => {
-						if (entry.isIntersecting) {
-							const el = entry.target;
+						if (!entry.isIntersecting) return;
+						const el = entry.target;
+						const enteringFromTop = entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0);
+
+						if (enteringFromTop) {
+							el.classList.add('is-revealed');
+						} else {
 							const animation = el.getAttribute('data-animate') || 'animate__fadeInUp';
 							const delay = el.getAttribute('data-delay');
 							if (delay) {
 								el.style.animationDelay = delay;
 							}
 							el.classList.add('animate__animated', animation, 'is-revealed');
-							obs.unobserve(el);
 						}
-					});
-				}, observerOptions);
 
-				document.querySelectorAll('.reveal-on-scroll').forEach(el => {
-					observer.observe(el);
+						seen.add(Number(el.dataset.revealIdx));
+						saveSeen(seen);
+						obs.unobserve(el);
+					});
+				}, {
+					root: null,
+					rootMargin: '0px 0px -40px 0px',
+					threshold: 0.1
 				});
+
+				pending.forEach(el => observer.observe(el));
 			};
 
 			const setupAnimations = () => {

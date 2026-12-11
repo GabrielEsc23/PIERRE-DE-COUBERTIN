@@ -1,0 +1,56 @@
+---
+/**
+ * Botón estándar para regresar desde cualquier página interna: "← Volver atrás".
+ *
+ * - Si el usuario llegó navegando dentro del sitio, vuelve a la página anterior
+ *   con el historial del navegador (conserva la posición de scroll).
+ * - Si llegó desde fuera (Google, enlace compartido, pestaña nueva) o no hay
+ *   JavaScript, lleva a la sección padre indicada en `href`.
+ */
+interface Props {
+  /** Sección padre a la que regresar cuando no hay historial dentro del sitio */
+  href: string;
+  /** 'light' para fondos claros, 'dark' para fondos burdeos u oscuros */
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { href, tone = 'light', class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  data-back-link
+  class:list={[
+    'group inline-flex items-center gap-1.5 min-h-6 py-1 text-xs sm:text-sm font-sans font-semibold underline-offset-4 decoration-1 hover:underline focus-visible:underline transition-colors',
+    tone === 'dark' ? 'text-white hover:text-brand-sand-light' : 'text-brand-burgundy hover:text-brand-burgundy-dark',
+    className,
+  ]}
+>
+  <svg class="w-4 h-4 shrink-0 transition-transform motion-safe:group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+  </svg>
+  <span>Volver atrás</span>
+</a>
+
+<script>
+  // Un solo listener para todos los botones "Volver atrás" de la página
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-back-link]');
+    if (!link) return;
+
+    // Respetar Ctrl/Cmd/Shift + clic y el clic central (abrir en otra pestaña)
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    let cameFromSite = false;
+    try {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      cameFromSite = !!ref && ref.origin === location.origin && ref.pathname !== location.pathname;
+    } catch {}
+
+    if (cameFromSite && history.length > 1) {
+      event.preventDefault();
+      history.back();
+    }
+  });
+</script>

@@ -145,6 +145,23 @@ const marqueeItems = [...alliances, ...alliances, ...alliances, ...alliances];
 
     </div>
 
+    <!-- Control visible para pausar el movimiento automático (WCAG 2.2.2) -->
+    <div class="alliances-toggle-wrap flex justify-center mt-6 sm:mt-8 px-4">
+      <button
+        type="button"
+        id="alliances-toggle"
+        class="inline-flex items-center gap-2 min-h-11 px-5 py-2.5 rounded-full bg-white text-brand-burgundy font-sans font-semibold text-sm shadow-md hover:bg-brand-sand-light transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <svg data-icon="pause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" />
+        </svg>
+        <svg data-icon="play" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" />
+        </svg>
+        <span data-label>Pausar carrusel</span>
+      </button>
+    </div>
+
   </div>
 </section>
 
@@ -167,7 +184,8 @@ const marqueeItems = [...alliances, ...alliances, ...alliances, ...alliances];
 
   /* Pause on hover and focus on desktop */
   .alliances-wrapper:hover .alliances-track,
-  .alliances-wrapper:focus-within .alliances-track {
+  .alliances-wrapper:focus-within .alliances-track,
+  .alliances-track.is-paused {
     animation-play-state: paused;
   }
 
@@ -181,6 +199,11 @@ const marqueeItems = [...alliances, ...alliances, ...alliances, ...alliances];
       justify-content: center;
       flex-wrap: wrap;
     }
+
+    /* Sin movimiento no hace falta el botón de pausa */
+    .alliances-toggle-wrap {
+      display: none;
+    }
   }
 </style>
 
@@ -188,6 +211,9 @@ const marqueeItems = [...alliances, ...alliances, ...alliances, ...alliances];
   function setupAlliancesCarousel() {
     const track = document.getElementById('alliances-marquee-track');
     if (!track) return;
+
+    if (track.dataset.ready) return;
+    track.dataset.ready = 'true';
 
     let touchResumeTimer: number | undefined;
 
@@ -199,9 +225,34 @@ const marqueeItems = [...alliances, ...alliances, ...alliances, ...alliances];
 
     track.addEventListener('touchend', () => {
       touchResumeTimer = window.setTimeout(() => {
-        track.style.animationPlayState = 'running';
+        // Quitar el estilo en línea: si el usuario pausó con el botón, sigue pausado
+        track.style.animationPlayState = '';
       }, 1200);
     }, { passive: true });
+
+    // Botón de pausa / reproducción (se recuerda durante la sesión)
+    const toggle = document.getElementById('alliances-toggle');
+    if (!toggle) return;
+    const label = toggle.querySelector<HTMLElement>('[data-label]');
+    const pauseIcon = toggle.querySelector('[data-icon="pause"]');
+    const playIcon = toggle.querySelector('[data-icon="play"]');
+    const STORAGE_KEY = 'alliances-paused';
+
+    const setPaused = (paused: boolean) => {
+      track.classList.toggle('is-paused', paused);
+      if (label) label.textContent = paused ? 'Reproducir carrusel' : 'Pausar carrusel';
+      pauseIcon?.classList.toggle('hidden', paused);
+      playIcon?.classList.toggle('hidden', !paused);
+      try { sessionStorage.setItem(STORAGE_KEY, paused ? '1' : '0'); } catch {}
+    };
+
+    let initialPaused = false;
+    try { initialPaused = sessionStorage.getItem(STORAGE_KEY) === '1'; } catch {}
+    setPaused(initialPaused);
+
+    toggle.addEventListener('click', () => {
+      setPaused(!track.classList.contains('is-paused'));
+    });
   }
 
   // Run on initial load and support view transitions if used

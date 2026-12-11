@@ -1,4 +1,5 @@
 ---
+import BackLink from './BackLink.astro';
 import { getImage } from 'astro:assets';
 import combinadoImg from '../assets/images/COMBINADO.png';
 import florBeigeSvg from '../assets/FLOR-BEIGE.svg';
@@ -33,12 +34,8 @@ const optimizedBg = await getImage({ src: combinadoImg, format: 'webp', width: 2
 
   <div class="relative z-10 w-full px-4 sm:px-6 lg:px-8 xl:px-10 max-w-4xl mx-auto text-center">
     
-    <!-- Breadcrumb Navigation -->
-    <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm font-sans text-[#ddd2c6] mb-5 animate__animated animate__fadeIn" aria-label="Miga de pan">
-      <a href="/" class="hover:text-white transition-colors">Inicio</a>
-      <span class="text-white/40">/</span>
-      <span class="text-white font-semibold">Admisiones</span>
-    </nav>
+    <!-- Volver atrás -->
+    <BackLink href="/" tone="dark" class="mb-5 animate__animated animate__fadeIn" />
 
     <!-- Subtitle -->
     <div class="mb-3 animate__animated animate__fadeInDown">

@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import BackLink from '../components/BackLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { Image } from 'astro:assets';
@@ -51,26 +52,8 @@ const benefits = [
     <section class="relative py-12 lg:py-18 xl:py-20 bg-brand-cream overflow-hidden section-border-bottom">
       <div class="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
 
-        <!-- Breadcrumb & Back navigation -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 lg:mb-8">
-          <nav class="flex items-center gap-2 text-xs sm:text-sm font-sans text-brand-charcoal/70" aria-label="Miga de pan">
-            <a href="/" class="hover:text-brand-burgundy transition-colors">Inicio</a>
-            <span class="text-brand-charcoal/40">/</span>
-            <a href="/#oferta-academica" class="hover:text-brand-burgundy transition-colors">Oferta Académica</a>
-            <span class="text-brand-charcoal/40">/</span>
-            <span class="text-brand-burgundy font-semibold">Diploma DUAL</span>
-          </nav>
-
-          <a
-            href="/#oferta-academica"
-            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-burgundy hover:text-brand-burgundy-dark transition-colors group"
-          >
-            <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-            </svg>
-            <span>Volver a Oferta Académica</span>
-          </a>
-        </div>
+        <!-- Volver atrás -->
+        <BackLink href="/#oferta-academica" class="mb-6 lg:mb-8" />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
           <div class="lg:col-span-6 flex flex-col items-start text-left">
@@ -106,15 +89,15 @@ const benefits = [
 
             <dl class="flex flex-wrap gap-x-10 gap-y-4 pt-6 border-t border-brand-charcoal/10 w-full">
               <div>
-                <dt class="text-xs font-bold tracking-[0.2em] uppercase text-brand-charcoal/70">Inicia en</dt>
+                <dt class="text-xs font-bold tracking-[0.2em] uppercase text-brand-charcoal/85">Inicia en</dt>
                 <dd class="font-serif font-bold text-xl sm:text-2xl text-brand-charcoal mt-1">1.º de Bachillerato</dd>
               </div>
               <div>
-                <dt class="text-xs font-bold tracking-[0.2em] uppercase text-brand-charcoal/70">Al graduarse</dt>
+                <dt class="text-xs font-bold tracking-[0.2em] uppercase text-brand-charcoal/85">Al graduarse</dt>
                 <dd class="font-serif font-bold text-xl sm:text-2xl text-brand-charcoal mt-1">2 títulos</dd>
               </div>
               <div>
-                <dt class="text-xs font-bold tracking-[0.2em] uppercase text-brand-charcoal/70">Cohorte 2026</dt>
+                <dt class="text-xs font-bold tracking-[0.2em] uppercase text-brand-charcoal/85">Cohorte 2026</dt>
                 <dd class="font-serif font-bold text-xl sm:text-2xl text-brand-charcoal mt-1">13 estudiantes</dd>
               </div>
             </dl>

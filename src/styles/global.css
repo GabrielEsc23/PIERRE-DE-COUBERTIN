@@ -126,6 +126,11 @@ footer :focus-visible,
   visibility: visible;
 }
 
+/* Página ya visitada en esta sesión: las animaciones de entrada del hero no se repiten */
+.page-seen .animate__animated:not(.reveal-on-scroll) {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .has-js .reveal-on-scroll {
     opacity: 1 !important;
